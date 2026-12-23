@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MediCloud SaaS - Doctor Appointment Portal</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 720px; margin: 40px auto; padding: 20px; background: #f4f7f6; }
+    .card { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); margin-bottom: 20px; }
+    h2 { color: #0070f3; margin-top: 0; }
+    input, select, button { width: 100%; padding: 11px; margin: 8px 0; border: 1px solid #d1d5db; border-radius: 6px; box-sizing: border-box; font-size: 15px; }
+    button { background: #0070f3; color: white; border: none; font-weight: 600; cursor: pointer; }
+    button:hover { background: #0051b3; }
+    table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+    th, td { padding: 10px; border-bottom: 1px solid #e5e7eb; text-align: left; font-size: 14px; }
+    th { background: #f0f6ff; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>MediCloud SaaS — Book Doctor Appointment</h2>
+    <form id="bookingForm">
+      <input type="text" id="patient_name" placeholder="Patient Full Name" required />
+      <select id="doctor_name" required>
+        <option value="">-- Select Specialist --</option>
+        <option value="Dr. Ananya Sharma (Cardiologist)">Dr. Ananya Sharma (Cardiologist)</option>
+        <option value="Dr. Rohan Verma (Dermatologist)">Dr. Rohan Verma (Dermatologist)</option>
+        <option value="Dr. Priya Nair (General Physician)">Dr. Priya Nair (General Physician)</option>
+      </select>
+      <input type="date" id="appointment_date" required />
+      <select id="time_slot" required>
+        <option value="10:00 AM">10:00 AM</option>
+        <option value="12:30 PM">12:30 PM</option>
+        <option value="05:00 PM">05:00 PM</option>
+      </select>
+      <button type="submit">Confirm Appointment</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3>Scheduled Appointments (Live from MongoDB Atlas)</h3>
+    <table>
+      <thead>
+        <tr><th>Patient</th><th>Doctor</th><th>Date</th><th>Slot</th></tr>
+      </thead>
+      <tbody id="appointmentList"></tbody>
+    </table>
+  </div>
+
+  <script>
+    async function loadAppointments() {
+      const res = await fetch('/api/appointments');
+      const data = await res.json();
+      const tbody = document.getElementById('appointmentList');
+      if (!Array.isArray(data)) return;
+      tbody.innerHTML = data.map(row => `
+        <tr>
+          <td>${row.patient_name}</td>
+          <td>${row.doctor_name}</td>
+          <td>${row.appointment_date}</td>
+          <td>${row.time_slot}</td>
+        </tr>`).join('');
+    }
+
+    document.getElementById('bookingForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await fetch('/api/appointments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          patient_name: document.getElementById('patient_name').value,
+          doctor_name: document.getElementById('doctor_name').value,
+          appointment_date: document.getElementById('appointment_date').value,
+          time_slot: document.getElementById('time_slot').value
+        })
+      });
+      e.target.reset();
+      loadAppointments();
+    });
+
+    loadAppointments();
+  </script>
+</body>
+</html>

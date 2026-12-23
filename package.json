@@ -1,0 +1,8 @@
+{
+  "name": "medicloud-vercel-saas",
+  "version": "1.0.0",
+  "main": "api/appointments.js",
+  "dependencies": {
+    "mongodb": "^6.10.0"
+  }
+}
